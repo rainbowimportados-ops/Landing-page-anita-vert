@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import { useConteudo } from '../lib/ConteudoContexto'
 import { linkWhatsApp, registrarClique } from '../lib/analytics'
 import { enviarLead, telefoneValido, type Intencao } from '../lib/captura'
+import { linkWhatsAppComCodigo } from '../lib/whatsappCodigo'
 import { IconCheck, IconSeta, IconWhatsApp } from './Icon'
 import { MarcaVert } from './MarcaVert'
 
@@ -395,6 +396,23 @@ export function ProvedorDeCaptura({ children }: { children: ReactNode }) {
                   </>
                 )}
               </button>
+            )}
+
+            {etapa === 1 && (
+              <a href={linkWhatsApp(pedido.numero, pedido.mensagem)}
+                onClick={(evento) => {
+                  // sem formulário: o código de origem leva campanha e botão ao CRM
+                  evento.preventDefault()
+                  const link = linkWhatsAppComCodigo({
+                    numero: pedido.numero, mensagem: pedido.mensagem, cta: pedido.cta,
+                    unidade: pedido.unidade ?? null, intencao: pedido.intencao,
+                  })
+                  registrarClique(`${pedido.cta}_direto`.slice(0, 40), pedido.unidade ?? null, 'whatsapp_opened')
+                  window.location.assign(link)
+                }}
+                className="-mt-1 text-center text-sm text-conteudo-suave underline decoration-borda-forte underline-offset-4">
+                Prefiro chamar direto no WhatsApp
+              </a>
             )}
 
             {grupo === 'paciente' && etapa === 1 && (
