@@ -1,6 +1,7 @@
 import { registrarClique } from '../lib/analytics'
 import { useConteudo } from '../lib/ConteudoContexto'
 import { MarcaVert } from './MarcaVert'
+import { linkWhatsAppComCodigo } from '../lib/whatsappCodigo'
 
 /** Links do rodapé com altura de toque de 44px (§2 touch-target-size). */
 const classeLink =
@@ -53,7 +54,17 @@ export function Rodape() {
                   href={`https://wa.me/${unidade.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => registrarClique(`rodape_whatsapp_${unidade.slug}`, unidade.slug)}
+                  onClick={(evento) => {
+                    // o código de origem entra no clique: cada clique ganha o seu
+                    evento.currentTarget.href = linkWhatsAppComCodigo({
+                      numero: unidade.whatsapp,
+                      mensagem: `Olá! Vim pelo site do Instituto Vert (unidade ${unidade.cidade.split(' /')[0]}).`,
+                      cta: `rodape_whatsapp_${unidade.slug}`,
+                      unidade: unidade.slug,
+                      intencao: 'avaliacao',
+                    })
+                    registrarClique(`rodape_whatsapp_${unidade.slug}`, unidade.slug, 'whatsapp_opened')
+                  }}
                   className={classeLink}
                 >
                   Falar no WhatsApp
