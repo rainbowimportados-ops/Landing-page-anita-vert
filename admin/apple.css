@@ -298,10 +298,10 @@ body:has(#admin-app) {
 #admin-app .pipeline-card :is(small, span:not(.ops-avatar)) { color: var(--ap-secondary); }
 
 /* ── Agenda ───────────────────────────────────────────────────── */
-#admin-app :is(.vert-week, .vert-time-week) { border: 0; border-radius: var(--ap-radius); box-shadow: var(--ap-shadow); }
-#admin-app :is(.vert-week-day, .vert-time-day, .vert-hour-slot) { border-color: var(--ap-separator); }
-#admin-app :is(.vert-week-day.is-today header, .vert-time-week > header.is-today) { background: var(--ap-accent-tint); color: var(--ap-accent-strong); }
-#admin-app :is(.vert-week-day button, .vert-time-event) {
+#admin-app :is(.vert-time-week) { border: 0; border-radius: var(--ap-radius); box-shadow: var(--ap-shadow); }
+#admin-app :is(.vert-hour-slot) { border-color: var(--ap-separator); }
+#admin-app :is(.vert-time-week > header.is-today) { background: var(--ap-accent-tint); color: var(--ap-accent-strong); }
+#admin-app :is(.vert-time-event) {
   border: 0; border-left: 3px solid var(--ap-accent); border-radius: 6px; background: var(--ap-accent-tint); color: var(--ap-label);
 }
 

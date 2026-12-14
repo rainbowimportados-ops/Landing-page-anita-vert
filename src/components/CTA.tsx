@@ -68,24 +68,3 @@ export function BotaoWhatsApp({
     </a>
   )
 }
-
-type LinkProps = {
-  href: string
-  className?: string
-  children: ReactNode
-}
-
-/** Link de âncora com o mesmo peso visual do botão secundário. */
-export function BotaoAncora({ href, className = '', escuro = false, children }: LinkProps & { escuro?: boolean }) {
-  const cores = escuro
-    ? 'border-borda-inversa text-conteudo-inverso hover-fino:hover:bg-superficie-inversa-suave'
-    : 'border-conteudo/70 text-conteudo hover-fino:hover:bg-superficie'
-  return (
-    <a
-      href={href}
-      className={`inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-xl border px-6 py-3 text-sm font-medium transition duration-padrao ease-saida active:scale-[0.98] ${cores} ${className}`}
-    >
-      {children}
-    </a>
-  )
-}
