@@ -559,7 +559,7 @@ contentForm.addEventListener('change', async (event) => {
     const path = `identity-${key}-${Date.now()}-${crypto.randomUUID()}.${extension}`;
     event.target.disabled = true;
     setStatus('Enviando imagem da identidade…');
-    const { error } = await supabase.storage.from('digital-card-media').upload(path, file, { cacheControl: '3600', upsert: false });
+    const { error } = await supabase.storage.from('digital-card-media').upload(path, file, { cacheControl: '31536000', upsert: false });
     event.target.disabled = false;
     if (error) {
       setStatus(`Falha no envio: ${error.message}`, 'error');
@@ -593,7 +593,7 @@ contentForm.addEventListener('change', async (event) => {
   const path = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
   event.target.disabled = true;
   setStatus('Enviando mídia…');
-  const { error } = await supabase.storage.from('digital-card-media').upload(path, file, { cacheControl: '3600', upsert: false });
+  const { error } = await supabase.storage.from('digital-card-media').upload(path, file, { cacheControl: '31536000', upsert: false });
   event.target.disabled = false;
   if (error) {
     setStatus(`Falha no envio: ${error.message}`, 'error');

@@ -100,13 +100,30 @@ function normalizeInstagramHandle(value) {
 
 const DEFAULT_HERO_IMAGE = '/assets/cartao/dra-anita.webp';
 
-function applyImageSource(image, value, fallback) {
+// Imagens do Storage chegam no tamanho original (o logo passa de 1 MB). O
+// otimizador da Vercel busca o original uma vez, guarda uma versão reduzida em
+// cache e serve essa, sem gastar o tráfego da Supabase a cada visita. Mesma
+// regra de src/lib/imagem.ts; fotos de antes e depois (landing/casos) ficam de fora.
+const STORAGE_MIDIA = 'https://xiskevunqbvmoclygppc.supabase.co/storage/v1/object/public/digital-card-media/';
+const LARGURAS_OTIMIZADOR = [160, 320, 480, 640, 960, 1280, 1920];
+
+function lightImage(url, width) {
+  if (!url || !url.startsWith(STORAGE_MIDIA) || url.startsWith(`${STORAGE_MIDIA}landing/casos/`) || import.meta.env.DEV) return url;
+  const w = LARGURAS_OTIMIZADOR.find((l) => l >= width) || LARGURAS_OTIMIZADOR[LARGURAS_OTIMIZADOR.length - 1];
+  return `/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=82`;
+}
+
+function applyImageSource(image, value, fallback, width = 640) {
   if (!image) return;
+  const original = safeUrl(value, fallback);
+  const light = lightImage(original, width);
   image.onerror = () => {
+    // otimizador indisponível: tenta o original; se também falhar, a imagem padrão
+    if (light !== original && image.src.includes('/_vercel/image')) { image.src = original; return; }
     image.onerror = null;
     image.src = fallback;
   };
-  image.src = safeUrl(value, fallback);
+  image.src = light;
 }
 
 function whatsappUrl(phone, message) {
@@ -383,9 +400,9 @@ function renderContent(content) {
   const logo = document.querySelector('.brand img');
   const selectedVariant = company.logoVariant || 'primaryDark';
   const selectedLogo = logoSources[selectedVariant] || logoSources.primaryDark;
-  applyImageSource(logo, selectedLogo, DEFAULT_LOGOS.primaryDark);
+  applyImageSource(logo, selectedLogo, DEFAULT_LOGOS.primaryDark, 480);
   // Foto do topo: a de "Dados da empresa" no /admin; vazia, fica a foto padrão da Dra. Anita.
-  applyImageSource(document.querySelector('.profile__photo img'), company.heroImage || DEFAULT_HERO_IMAGE, DEFAULT_HERO_IMAGE);
+  applyImageSource(document.querySelector('.profile__photo img'), company.heroImage || DEFAULT_HERO_IMAGE, DEFAULT_HERO_IMAGE, 960);
   const cities = units.filter((unit) => unit.active !== false).map((unit) => unit.city).filter(Boolean); setText('.identity-meta span', company.identityLine || cities.join(' • '));
   renderUnits(units); renderCards('campanhas', 'campaign-list', content.campaigns, 'campaign'); renderCards('depoimentos', 'testimonial-list', content.testimonials, 'testimonial'); renderFormations(content.formations, formationSettings, company); renderExtraLinks(content.links); renderWhatsApp(units, company); renderServiceActions(company);
   const instagram = document.querySelector('.quick-links a[data-track="instagram"]'); if (instagram && company.instagram) { instagram.href = safeUrl(company.instagram); const label = instagram.querySelector('small'); if (label) label.textContent = company.instagramLabel || '@institutovert.br'; }
