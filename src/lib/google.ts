@@ -160,17 +160,24 @@ export function enviarEventoGoogle(evento: Evento, botao: string, unidade?: stri
 
   gtag('event', nome, { botao, unidade: unidade ?? undefined })
 
-  // Conversão de Ads do clique no WhatsApp (conta também sem cookies, de forma anônima).
-  if (evento === 'whatsapp_opened' && ADS_ID) {
+  // Conversão de Ads do clique no WhatsApp (conta também sem cookies, de forma
+  // anônima). O WhatsApp que abre sozinho logo após o envio do formulário já foi
+  // contado como lead: não vira uma segunda conversão, para o Ads não aprender
+  // com contatos em dobro. O evento whatsapp_click do GA4 continua sendo enviado.
+  if (evento === 'whatsapp_opened' && ADS_ID && Date.now() - ultimoLeadEm > JANELA_LEAD_MS) {
     gtag('event', 'conversion', { send_to: `${ADS_ID}/${ROTULO_WHATSAPP}` })
   }
 
-  // Conversão de Ads para o lead. O WhatsApp aberto logo após o envio do
-  // formulário não conta de novo, para não duplicar.
   if (evento === 'lead_created' && ADS_ID && ROTULO_LEAD) {
+    ultimoLeadEm = Date.now()
     gtag('event', 'conversion', { send_to: `${ADS_ID}/${ROTULO_LEAD}` })
   }
 }
+
+// Momento do último lead enviado nesta página, para não contar o WhatsApp que
+// abre em seguida como uma segunda conversão.
+let ultimoLeadEm = 0
+const JANELA_LEAD_MS = 60_000
 
 // Carrega a tag sem cookies assim que o módulo entra na página.
 iniciarGoogleSemCookies()
