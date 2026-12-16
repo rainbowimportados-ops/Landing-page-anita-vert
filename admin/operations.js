@@ -179,7 +179,7 @@ export function initOperations({ supabase, refresh, activatePanel, getSession })
     return `<form id="ops-note-form"><label class="ops-note-label">Anotações da equipe<textarea name="internal_notes" rows="8" maxlength="2000" placeholder="Registre o que foi combinado e o próximo passo">${safe(lead.internal_notes||'')}</textarea></label><p class="ops-feedback" role="status"></p><button type="submit" class="button">Salvar nota</button></form>`;
   }
   function activityRow(item) {
-    return `<div class="ops-timeline"><time>${safe(date(item.created_at))}</time><strong>${safe(({created:'Contato recebido',stage:'Etapa alterada',appointment:'Avaliação atualizada',note:'Nota registrada'})[item.kind]||item.kind)}</strong><p>${safe(item.kind==='stage' ? stageName[item.detail]||item.detail : item.detail||'')}</p></div>`;
+    return `<div class="ops-timeline"><time>${safe(date(item.created_at))}</time><strong>${safe(({created:'Contato recebido',stage:'Etapa alterada',appointment:'Avaliação atualizada',note:'Nota registrada',auto:'Atualizado automaticamente'})[item.kind]||item.kind)}</strong><p>${safe(item.kind==='stage' ? stageName[item.detail]||item.detail : item.detail||'')}</p></div>`;
   }
   async function openDetail(id) {
     selectedId = id; tab = 'dados';
@@ -209,7 +209,7 @@ export function initOperations({ supabase, refresh, activatePanel, getSession })
       body.innerHTML = empty('Carregando histórico…');
       const { data,error } = await supabase.from('site_lead_activity').select('kind,detail,created_at').eq('lead_id',selectedId).order('created_at',{ascending:false}).limit(100);
       if (selectedId !== lead.id || tab !== 'historico') return;
-      body.innerHTML = error ? empty('Não foi possível carregar',error.message) : (data?.length ? data.map((item)=>`<div class="ops-timeline"><time>${safe(date(item.created_at))}</time><strong>${safe(({created:'Contato recebido',stage:'Etapa alterada',appointment:'Avaliação atualizada',note:'Nota registrada'})[item.kind]||item.kind)}</strong><p>${safe(item.kind==='stage' ? stageName[item.detail]||item.detail : item.detail||'')}</p></div>`).join('') : empty('Nenhuma atualização registrada ainda'));
+      body.innerHTML = error ? empty('Não foi possível carregar',error.message) : (data?.length ? data.map((item)=>`<div class="ops-timeline"><time>${safe(date(item.created_at))}</time><strong>${safe(({created:'Contato recebido',stage:'Etapa alterada',appointment:'Avaliação atualizada',note:'Nota registrada',auto:'Atualizado automaticamente'})[item.kind]||item.kind)}</strong><p>${safe(item.kind==='stage' ? stageName[item.detail]||item.detail : item.detail||'')}</p></div>`).join('') : empty('Nenhuma atualização registrada ainda'));
     } else if (tab === 'tarefas') {
       body.innerHTML = empty('Carregando tarefas…');
       const { data,error } = await supabase.from('site_lead_tasks').select('id,title,due_at,completed_at,created_at').eq('lead_id',selectedId).order('created_at',{ascending:false});

@@ -687,13 +687,15 @@ function renderOverviewInsights(clicks, leads, interactions) {
   renderRanking('overview-gender', countBy(leads, 'gender').map(([value, count]) => [genderLabels[value] || value, count]), 'Ainda não há contatos no período');
 }
 
-async function loadLeads() {
+async function loadLeads({ silent = false } = {}) {
   const list = document.querySelector('#leads-list');
   const formationList = document.querySelector('#formation-leads-list');
   const journeyList = document.querySelector('#journey-list');
-  list.innerHTML = '<div class="empty-state"><strong>Carregando contatos…</strong></div>';
-  if (journeyList) journeyList.innerHTML = '<div class="empty-state"><strong>Carregando acessos…</strong></div>';
-  if (formationList) formationList.innerHTML = '<div class="empty-state"><strong>Carregando interessados…</strong></div>';
+  if (!silent) {
+    list.innerHTML = '<div class="empty-state"><strong>Carregando contatos…</strong></div>';
+    if (journeyList) journeyList.innerHTML = '<div class="empty-state"><strong>Carregando acessos…</strong></div>';
+    if (formationList) formationList.innerHTML = '<div class="empty-state"><strong>Carregando interessados…</strong></div>';
+  }
   const [leadResult, clickResult] = await Promise.all([
     loadAllSiteLeads(),
     supabase.from('digital_card_clicks').select('visitor_id,botao,unidade,origem,dispositivo,instagram_handle,created_at').eq('superficie', 'digital_card').in('evento', ['page_view', 'cta_click', 'consent', 'lead_created']).not('visitor_id', 'is', null).order('created_at', { ascending: false }).limit(5000),
@@ -1176,6 +1178,27 @@ supabase.auth.onAuthStateChange((_event, nextSession) => {
   session = nextSession;
   if (nextSession && adminApp.hidden) setTimeout(() => void openAdmin(nextSession), 0);
 });
+
+// O funil avança sozinho pelo WhatsApp (gatilho no banco). Enquanto o painel
+// está aberto, busca as mudanças a cada minuto e ao voltar para a aba, sem
+// atrapalhar quem está editando ou digitando.
+let leadsSignature = '';
+async function refreshLeadsIfChanged() {
+  if (!session || adminApp.hidden || document.hidden || loadingAdmin) return;
+  if (document.querySelector('dialog[open]')) return;
+  const active = document.activeElement;
+  if (active && adminApp.contains(active) && active.matches('input, textarea, select, [contenteditable="true"]')) return;
+  const { data, count, error } = await supabase.from('digital_card_leads')
+    .select('updated_at', { count: 'exact' }).order('updated_at', { ascending: false, nullsFirst: false }).limit(1);
+  if (error) return;
+  const signature = `${count}|${data?.[0]?.updated_at || ''}`;
+  if (!leadsSignature) { leadsSignature = signature; return; }
+  if (signature === leadsSignature) return;
+  leadsSignature = signature;
+  await loadLeads({ silent: true });
+}
+setInterval(() => void refreshLeadsIfChanged(), 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshLeadsIfChanged(); });
 
 operations = initOperations({ supabase, refresh: loadLeads, activatePanel, getSession: () => session });
 initTabbar();
