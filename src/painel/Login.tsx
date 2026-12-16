@@ -5,9 +5,9 @@ import { supabase } from './supabase'
  * Login por e-mail e senha, o mesmo par que já abre o painel do cartão.
  *
  * Não usa link mágico de propósito: ele depende de a URL de retorno estar
- * autorizada no Supabase, e só `https://instituto-vert.vercel.app/admin/`
- * está. Em institutovert.app/config o redirecionamento seria descartado e a
- * sessão nunca chegaria aqui.
+ * autorizada no Supabase, e só `https://institutovert.app/admin/` e
+ * `https://instituto-vert.vercel.app/admin/` estão. Em institutovert.app/config
+ * o redirecionamento seria descartado e a sessão nunca chegaria aqui.
  *
  * Quem pode salvar continua sendo decisão do RLS: o usuário precisa estar em
  * digital_card_admins. Esta tela apenas autentica.
