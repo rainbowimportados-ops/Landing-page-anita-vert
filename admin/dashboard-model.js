@@ -26,3 +26,17 @@ export function csvCell(value) {
   const text = String(value ?? '');
   return '"' + (/^[\s]*[=+@-]/.test(text) ? "'" + text : text).replaceAll('"', '""') + '"';
 }
+
+const SOURCE_LABELS = { instagram: 'Instagram', facebook: 'Facebook', google: 'Google', whatsapp: 'WhatsApp', tiktok: 'TikTok', youtube: 'YouTube', nao_informada: 'Não informada', 'nao informada': 'Não informada', direto: 'Direto', site: 'Site', cartao: 'Cartão digital', digital_card: 'Cartão digital' };
+// Só para exibição: o valor gravado e o exportado continuam como vieram da captação.
+export function sourceLabel(raw = '') {
+  const text = String(raw || '').trim();
+  const key = text.toLocaleLowerCase('pt-BR').replace(/^www\./, '').replace(/\.(com|com\.br|net|org)$/, '');
+  if (SOURCE_LABELS[key]) return SOURCE_LABELS[key];
+  if (/^[a-z0-9_.-]+$/.test(text)) { const plain = key.replace(/[_-]+/g, ' ').trim(); return plain ? plain[0].toLocaleUpperCase('pt-BR') + plain.slice(1) : text; }
+  return text;
+}
+export function greeting(now = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(now));
+  return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+}

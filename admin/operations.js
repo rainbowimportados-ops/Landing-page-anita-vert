@@ -30,7 +30,7 @@ export function initOperations({ supabase, refresh, activatePanel, getSession })
   let agendaDate = new Date();
   let agendaMode = 'week';
   let loadError = null;
-  const dashboard = createDashboard({ getLeads: () => leads, refresh, hasError: () => Boolean(loadError) });
+  const dashboard = createDashboard({ getLeads: () => leads, refresh, hasError: () => Boolean(loadError), getSession });
 
   function setLeads(value) {
     loadError = null;
