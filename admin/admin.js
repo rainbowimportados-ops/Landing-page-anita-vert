@@ -1,4 +1,4 @@
-import { ADMIN_REDIRECT_URL, loadCardContent, supabase } from '../lib/supabase.js';
+import { ADMIN_REDIRECT_URL, RECOVERY_LINK, loadCardContent, supabase } from '../lib/supabase.js';
 import { mountWorkspace, initWorkspace, workspaceSections } from './workspace.js';
 import { aplicarPermissoes, carregarPermissoes, nivelDaSecao, podeVer, primeiraSecaoPermitida } from './permissoes.js';
 mountWorkspace();
@@ -179,7 +179,15 @@ function showAdmin() {
   adminApp.hidden = false;
 }
 
+// Veio do e-mail de "Esqueci minha senha": até cadastrar a nova senha, o painel não abre.
+let recoveryMode = RECOVERY_LINK;
+
 function showPasswordSetup() {
+  document.querySelector('#password-setup-eyebrow').textContent = recoveryMode ? 'Link de redefinição validado' : 'Primeiro acesso validado';
+  document.querySelector('#password-setup-title').textContent = recoveryMode ? 'Crie uma nova senha' : 'Cadastre sua senha';
+  document.querySelector('#password-setup-text').textContent = recoveryMode
+    ? 'A nova senha vale para o painel, o CRM e a Base Vert, porque o login é um só.'
+    : 'Crie a senha que será usada nos próximos acessos à gestão.';
   loginScreen.hidden = true;
   passwordSetupScreen.hidden = false;
   adminApp.hidden = true;
@@ -217,6 +225,33 @@ firstAccessButton.addEventListener('click', async () => {
   firstAccessButton.disabled = false;
 });
 
+const passwordMessage = (error) => {
+  const text = String(error?.message || '').toLowerCase();
+  if (error?.code === 'same_password' || text.includes('different from the old')) return 'A nova senha precisa ser diferente da atual.';
+  if (error?.code === 'weak_password' || text.includes('weak') || text.includes('at least')) return 'Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.';
+  if (error?.code === 'reauthentication_needed' || text.includes('reauthenticat')) return 'Por segurança, saia e entre de novo antes de trocar a senha.';
+  if (error?.status === 429 || text.includes('rate limit')) return 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.';
+  return 'Não foi possível salvar a senha agora. Tente de novo em instantes.';
+};
+
+document.querySelector('#forgot-password').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  const email = loginForm.querySelector('#email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    loginFeedback.textContent = 'Digite o seu e-mail acima e clique de novo em "Esqueci minha senha".';
+    loginForm.querySelector('#email').focus();
+    return;
+  }
+  button.disabled = true;
+  loginFeedback.textContent = 'Enviando link…';
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: ADMIN_REDIRECT_URL });
+  // Mesma resposta exista ou não a conta, para não revelar quem tem acesso.
+  loginFeedback.textContent = error && (error.status === 429 || String(error.message).toLowerCase().includes('rate limit'))
+    ? 'Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo.'
+    : 'Se este e-mail tiver acesso, você vai receber um link para criar uma nova senha. Confira também o spam.';
+  button.disabled = false;
+});
+
 passwordSetupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const password = passwordSetupForm['new-password'].value;
@@ -241,16 +276,54 @@ passwordSetupForm.addEventListener('submit', async (event) => {
   });
 
   if (error) {
-    passwordSetupFeedback.textContent = `Não foi possível cadastrar: ${error.message}`;
+    passwordSetupFeedback.textContent = passwordMessage(error);
     button.disabled = false;
     return;
   }
 
   session = { ...session, user: data.user };
   passwordSetupForm.reset();
-  passwordSetupFeedback.textContent = 'Senha cadastrada com sucesso.';
+  passwordSetupFeedback.textContent = recoveryMode ? 'Nova senha salva.' : 'Senha cadastrada com sucesso.';
   button.disabled = false;
+  recoveryMode = false;
   await openAdmin(session, true);
+});
+
+const changeDialog = document.querySelector('#change-password-dialog');
+const changeForm = document.querySelector('#change-password-form');
+const changeFeedback = document.querySelector('#change-password-feedback');
+document.querySelector('#change-password').addEventListener('click', () => {
+  changeForm.reset();
+  changeFeedback.textContent = '';
+  changeDialog.showModal();
+  changeForm['current-password'].focus();
+});
+document.querySelector('#change-password-cancel').addEventListener('click', () => changeDialog.close());
+changeForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const current = changeForm['current-password'].value;
+  const next = changeForm['changed-password'].value;
+  const confirmation = changeForm['changed-password-confirm'].value;
+  const button = changeForm.querySelector('button[type="submit"]');
+  if (next.length < 8) { changeFeedback.textContent = 'A nova senha precisa ter pelo menos 8 caracteres.'; return; }
+  if (next !== confirmation) { changeFeedback.textContent = 'As senhas digitadas não são iguais.'; return; }
+  const email = session?.user?.email;
+  if (!email) { changeFeedback.textContent = 'Sessão expirada. Saia e entre de novo.'; return; }
+  button.disabled = true;
+  changeFeedback.textContent = 'Conferindo a senha atual…';
+  const check = await supabase.auth.signInWithPassword({ email, password: current });
+  if (check.error) {
+    changeFeedback.textContent = 'Senha atual incorreta.';
+    button.disabled = false;
+    return;
+  }
+  changeFeedback.textContent = 'Salvando…';
+  const { error } = await supabase.auth.updateUser({ password: next });
+  button.disabled = false;
+  if (error) { changeFeedback.textContent = passwordMessage(error); return; }
+  changeForm.reset();
+  changeFeedback.textContent = 'Senha alterada. Ela vale também para o CRM e a Base Vert.';
+  setTimeout(() => { if (changeDialog.open) changeDialog.close(); }, 2500);
 });
 
 document.querySelector('#logout').addEventListener('click', async () => {
@@ -1170,12 +1243,24 @@ async function openAdmin(nextSession, passwordJustConfigured = false) {
 
 async function start() {
   const { data } = await supabase.auth.getSession();
-  if (!data.session) return showLogin();
+  if (!data.session) {
+    if (recoveryMode) {
+      recoveryMode = false;
+      showLogin();
+      loginFeedback.textContent = 'Link inválido ou expirado. Peça um novo em "Esqueci minha senha".';
+      return;
+    }
+    return showLogin();
+  }
+  session = data.session;
+  if (recoveryMode) return showPasswordSetup();
   await openAdmin(data.session);
 }
 
-supabase.auth.onAuthStateChange((_event, nextSession) => {
+supabase.auth.onAuthStateChange((event, nextSession) => {
   session = nextSession;
+  if (event === 'PASSWORD_RECOVERY') recoveryMode = true;
+  if (recoveryMode) { if (nextSession && adminApp.hidden) setTimeout(showPasswordSetup, 0); return; }
   if (nextSession && adminApp.hidden) setTimeout(() => void openAdmin(nextSession), 0);
 });
 
