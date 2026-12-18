@@ -35,6 +35,7 @@
           <input id="password" name="password" type="password" minlength="8" autocomplete="current-password" required />
           <button type="submit">Entrar no painel</button>
           <button class="login-secondary" id="first-access" type="button">Primeiro acesso por e-mail</button>
+          <button class="login-secondary" id="forgot-password" type="button">Esqueci minha senha</button>
         </form>
         <p class="feedback" id="login-feedback" role="status"></p>
         <a class="back-link" href="/cartao">← Voltar ao cartão</a>
@@ -44,9 +45,9 @@
     <main class="login-screen" id="password-setup-screen" hidden>
       <section class="login-card">
         <img src="/assets/logo-principal-marrom.jpeg" alt="Instituto Vert" width="180" height="180" />
-        <p class="eyebrow">Primeiro acesso validado</p>
-        <h1>Cadastre sua senha</h1>
-        <p>Crie a senha que será usada nos próximos acessos à gestão.</p>
+        <p class="eyebrow" id="password-setup-eyebrow">Primeiro acesso validado</p>
+        <h1 id="password-setup-title">Cadastre sua senha</h1>
+        <p id="password-setup-text">Crie a senha que será usada nos próximos acessos à gestão.</p>
         <form id="password-setup-form">
           <label for="new-password">Nova senha</label>
           <input id="new-password" name="new-password" type="password" minlength="8" autocomplete="new-password" required />
@@ -117,6 +118,7 @@
             <option value="depoimentos">Depoimentos</option>
           </select>
         </label>
+        <button class="logout" id="change-password" type="button">Trocar senha</button>
         <button class="logout" id="logout">Sair</button>
       </aside>
 
@@ -445,6 +447,24 @@ https://institutovert.app/admin?section=contatos</pre>
 
     <template id="empty-template"><div class="empty-state"><strong>Nenhum item cadastrado</strong><p>Use o botão acima para adicionar.</p></div></template>
 
+    <dialog class="ops-dialog ops-dialog--compact" id="change-password-dialog" aria-labelledby="change-password-title">
+      <form id="change-password-form" class="change-password-form">
+        <h2 id="change-password-title">Trocar senha</h2>
+        <p class="helper">A mesma senha vale para o CRM e para a Base Vert, porque o login é um só.</p>
+        <label for="current-password">Senha atual</label>
+        <input id="current-password" name="current-password" type="password" autocomplete="current-password" required />
+        <label for="changed-password">Nova senha</label>
+        <input id="changed-password" name="changed-password" type="password" minlength="8" autocomplete="new-password" required />
+        <label for="changed-password-confirm">Confirme a nova senha</label>
+        <input id="changed-password-confirm" name="changed-password-confirm" type="password" minlength="8" autocomplete="new-password" required />
+        <p class="password-hint">Use pelo menos 8 caracteres.</p>
+        <p class="feedback" id="change-password-feedback" role="status"></p>
+        <div class="change-password-actions">
+          <button type="button" class="button button--ghost" id="change-password-cancel">Cancelar</button>
+          <button type="submit" class="button">Salvar nova senha</button>
+        </div>
+      </form>
+    </dialog>
     <dialog class="lead-dialog" id="lead-dialog" aria-labelledby="lead-dialog-title">
       <form method="dialog" id="lead-dialog-form">
         <div class="lead-dialog__heading">
