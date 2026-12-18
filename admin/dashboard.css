@@ -145,3 +145,107 @@
 @media(max-width:900px){.app .dash-work-grid,.app .dash-analysis-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.app .dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.app .dash-metrics article,.app .dash-metrics article:first-child,.app .dash-metrics article:last-child{padding:14px}.app .dash-metrics strong{font-size:28px}.app .dash-toolbar{align-items:stretch}.app .dash-toolbar label{justify-content:space-between}.app .dash-toolbar select{flex:1;font-size:16px}.app .dash-section{padding:15px}.app .dash-tabs{gap:2px}.app .dash-tabs button{font-size:11px;padding-inline:7px}.app .dash-context{gap:4px}.app .dash-stage-list button,.app .dash-source-list>div{grid-template-columns:minmax(80px,1fr) minmax(60px,1.2fr) auto}}
 @media(max-width:1120px){.app .dash-metrics article,.app .dash-metrics article:first-child,.app .dash-metrics article:last-child{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.app .dash-metrics :is(span,strong,small){grid-column:1;min-width:0;width:auto}}
+
+/* ── Visão geral reorganizada (dez/2026): "O que fazer hoje" em destaque, indicadores,
+   funil + origens, gráfico + últimos contatos. Tudo preso a #ops-dashboard. ── */
+#admin-app [data-panel="visao-geral"] .overview-heading h2,
+#admin-app #ops-dashboard .vg-serif { font-family:"Cormorant Garamond",Georgia,serif !important; font-weight:500; letter-spacing:0; }
+#admin-app [data-panel="visao-geral"] .overview-heading h2 { font-size:clamp(32px,3vw,42px); line-height:1.02; }
+#admin-app #ops-dashboard .vg-toolbar { justify-content:flex-end; }
+#admin-app #ops-dashboard .vg-card { min-width:0; padding:22px 24px; border:1px solid rgba(74,47,31,.1); border-radius:18px; background:#fff; box-shadow:0 1px 2px rgba(43,27,20,.04),0 8px 24px rgba(43,27,20,.04); }
+#admin-app #ops-dashboard .vg-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+#admin-app #ops-dashboard .vg-head h3 { margin:0; font-size:23px; line-height:1.15; color:#2b1b14; }
+#admin-app #ops-dashboard .vg-head p { margin:4px 0 0; color:#806a5e; font-size:12px; line-height:1.5; }
+#admin-app #ops-dashboard .dash-text-button { color:#8a5a3b; font-weight:600; font-size:12.5px; white-space:nowrap; }
+
+/* 1. O que fazer hoje */
+#admin-app #ops-dashboard .vg-today { display:grid; grid-template-columns:minmax(200px,1fr) minmax(0,2fr); gap:18px 28px; margin:0 0 20px; padding:24px 26px; border-radius:22px; background:linear-gradient(135deg,#2b1b14 0%,#4a2f1f 100%); color:#fff; }
+#admin-app #ops-dashboard .vg-today-intro { align-self:center; }
+#admin-app #ops-dashboard .vg-today-intro h3 { margin:0; color:#fff; font-size:31px; line-height:1.05; }
+#admin-app #ops-dashboard .vg-today-intro p { margin:8px 0 0; color:#dccbbb; font-size:13px; line-height:1.5; }
+#admin-app #ops-dashboard .vg-today-intro small { display:block; margin-top:8px; color:#b9a493; font-size:11px; }
+#admin-app #ops-dashboard .vg-today-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+#admin-app #ops-dashboard .vg-today-card { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:128px; padding:16px; border:1px solid rgba(234,218,198,.18); border-radius:16px; background:rgba(255,255,255,.06); color:#fff; text-align:left; transition:background .2s ease,border-color .2s ease; }
+#admin-app #ops-dashboard .vg-today-card:hover { background:rgba(255,255,255,.1); }
+#admin-app #ops-dashboard .vg-today-card[aria-pressed="true"] { border-color:rgba(234,218,198,.7); background:rgba(234,218,198,.16); box-shadow:inset 0 0 0 1px rgba(234,218,198,.35); }
+#admin-app #ops-dashboard .vg-today-card strong { color:#fff; font-size:32px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+#admin-app #ops-dashboard .vg-today-card.is-alert strong { color:#f3c98b; }
+#admin-app #ops-dashboard .vg-today-card span { color:#efe3d6; font-size:12.5px; line-height:1.35; }
+#admin-app #ops-dashboard .vg-today-card em { margin-top:auto; color:#eadac6; font-size:12px; font-style:normal; font-weight:600; }
+#admin-app #ops-dashboard .vg-queue { grid-column:1/-1; padding:4px 18px; border-radius:14px; background:#fbf8f4; color:#2b1b14; }
+#admin-app #ops-dashboard .vg-queue .dash-queue-row { border-bottom:1px solid rgba(74,47,31,.08); }
+#admin-app #ops-dashboard .vg-queue .dash-queue-row:last-of-type { border-bottom:0; }
+#admin-app #ops-dashboard .vg-queue .dash-empty { min-height:64px; font-size:13px; color:#6e5548; }
+#admin-app #ops-dashboard .vg-queue .dash-queue-more { margin:6px 0 10px; }
+
+/* 2. Indicadores */
+#admin-app #ops-dashboard .vg-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+#admin-app #ops-dashboard .vg-kpi { display:flex; flex-direction:column; gap:6px; padding:18px 20px; }
+#admin-app #ops-dashboard .vg-kpi > span { color:#806a5e; font-size:12px; font-weight:500; }
+#admin-app #ops-dashboard .vg-kpi > strong { color:#2b1b14; font-size:32px; font-weight:600; line-height:1.1; font-variant-numeric:tabular-nums; }
+#admin-app #ops-dashboard .vg-kpi > small { color:#806a5e; font-size:11.5px; line-height:1.45; }
+#admin-app #ops-dashboard .vg-tag { display:inline-block; margin-right:6px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+#admin-app #ops-dashboard .vg-tag--down { background:#f6e3e0; color:#a33f36; }
+#admin-app #ops-dashboard .vg-tag--up { background:#e3f0e9; color:#207a55; }
+#admin-app #ops-dashboard .vg-tag--flat { background:#f1e9e0; color:#8a6b57; }
+#admin-app #ops-dashboard .vg-spark { display:flex; align-items:flex-end; gap:2px; height:26px; margin-top:6px; }
+#admin-app #ops-dashboard .vg-spark i { flex:1; min-width:1px; border-radius:2px; background:#eadac6; }
+
+/* 3. Funil e origens; 4. gráfico e últimos contatos */
+#admin-app #ops-dashboard .vg-row { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; margin-bottom:20px; }
+#admin-app #ops-dashboard .vg-funnel { display:grid; gap:8px; }
+#admin-app #ops-dashboard .vg-funnel button { display:grid; grid-template-columns:minmax(120px,150px) minmax(0,1fr) 36px; align-items:center; gap:12px; width:100%; padding:4px 6px; border:0; border-radius:10px; background:transparent; color:#2b1b14; font-size:13px; text-align:left; }
+#admin-app #ops-dashboard .vg-funnel button:hover { background:#faf6f1; }
+#admin-app #ops-dashboard .vg-funnel small { display:block; color:#806a5e; font-size:11px; }
+#admin-app #ops-dashboard .vg-funnel i { display:block; height:28px; border-radius:8px; background:#f4eee8; overflow:hidden; }
+#admin-app #ops-dashboard .vg-funnel b { display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#4a2f1f,#8a6b57); }
+#admin-app #ops-dashboard .vg-funnel strong { text-align:right; font-variant-numeric:tabular-nums; }
+#admin-app #ops-dashboard .vg-sources { display:grid; gap:14px; }
+#admin-app #ops-dashboard .vg-sources > div { display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:12px; }
+#admin-app #ops-dashboard .vg-source-icon { display:grid; width:30px; height:30px; place-items:center; border-radius:9px; background:#eadac6; color:#4a2f1f; font-size:11px; font-weight:700; }
+#admin-app #ops-dashboard .vg-source-name { color:#2b1b14; font-size:13px; font-weight:500; overflow-wrap:anywhere; }
+#admin-app #ops-dashboard .vg-source-name i { display:block; height:6px; margin-top:6px; border-radius:4px; background:#f1e9e0; overflow:hidden; }
+#admin-app #ops-dashboard .vg-source-name b { display:block; height:100%; border-radius:4px; background:#8a6b57; }
+#admin-app #ops-dashboard .vg-sources strong { color:#2b1b14; font-size:13px; text-align:right; font-variant-numeric:tabular-nums; }
+#admin-app #ops-dashboard .vg-sources strong small { display:block; color:#806a5e; font-size:11px; font-weight:500; }
+#admin-app #ops-dashboard .vg-chart { height:170px; margin-top:4px; }
+#admin-app #ops-dashboard .vg-chart .dash-chart-bars > div > span { background:#eadac6; opacity:1; border-radius:5px 5px 0 0; }
+#admin-app #ops-dashboard .vg-chart .dash-chart-bars > div > span.is-peak,
+#admin-app #ops-dashboard .vg-chart .dash-chart-bars > div:hover > span { background:#8a6b57; }
+#admin-app #ops-dashboard .vg-latest { display:grid; }
+#admin-app #ops-dashboard .vg-latest > button { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; padding:11px 4px; border:0; border-top:1px solid rgba(74,47,31,.08); background:transparent; color:#2b1b14; text-align:left; }
+#admin-app #ops-dashboard .vg-latest > button:first-child { border-top:0; }
+#admin-app #ops-dashboard .vg-latest > button:hover { background:#faf6f1; }
+#admin-app #ops-dashboard .vg-latest .dash-avatar { width:36px; height:36px; background:#efe5db; color:#4a2f1f; font-weight:600; }
+#admin-app #ops-dashboard .vg-latest strong { display:block; font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+#admin-app #ops-dashboard .vg-latest small { display:block; margin-top:2px; color:#806a5e; font-size:12px; }
+#admin-app #ops-dashboard .vg-latest-meta { display:grid; justify-items:end; gap:4px; }
+#admin-app #ops-dashboard .vg-latest time { color:#806a5e; font-size:11px; white-space:nowrap; }
+#admin-app #ops-dashboard .vg-stage { padding:3px 10px; border-radius:999px; background:#f2e6d7; color:#7a5236; font-size:11px; font-weight:600; white-space:nowrap; }
+#admin-app #ops-dashboard .vg-stage--em_contato { background:#e7eef6; color:#36597d; }
+#admin-app #ops-dashboard .vg-stage--agendado { background:#efe7f6; color:#674a85; }
+#admin-app #ops-dashboard .vg-stage--concluido { background:#e3f0e9; color:#207a55; }
+#admin-app #ops-dashboard .vg-stage--perdido { background:#eeeae7; color:#6e6e73; }
+#admin-app #ops-dashboard .vg-export { margin-top:12px; min-height:38px; font-size:12px; }
+
+@media (max-width:1150px) {
+  #admin-app #ops-dashboard .vg-today { grid-template-columns:1fr; }
+  #admin-app #ops-dashboard .vg-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #admin-app #ops-dashboard .vg-row { grid-template-columns:1fr; }
+}
+@media (max-width:600px) {
+  #admin-app #ops-dashboard .vg-today { padding:18px 16px; border-radius:18px; }
+  #admin-app #ops-dashboard .vg-today-cards { grid-template-columns:1fr; gap:8px; }
+  #admin-app #ops-dashboard .vg-today-card { flex-direction:row; flex-wrap:wrap; align-items:center; min-height:0; padding:12px 14px; }
+  #admin-app #ops-dashboard .vg-today-card strong { font-size:26px; min-width:42px; }
+  #admin-app #ops-dashboard .vg-today-card span { flex:1; }
+  #admin-app #ops-dashboard .vg-today-card em { width:100%; margin-top:0; }
+  #admin-app #ops-dashboard .vg-queue { padding:2px 12px; }
+  #admin-app #ops-dashboard .vg-kpis { gap:10px; }
+  #admin-app #ops-dashboard .vg-kpi { padding:14px; }
+  #admin-app #ops-dashboard .vg-kpi > strong { font-size:26px; }
+  #admin-app #ops-dashboard .vg-card { padding:18px 16px; border-radius:16px; }
+  #admin-app #ops-dashboard .vg-funnel button { grid-template-columns:minmax(96px,120px) minmax(0,1fr) 28px; gap:8px; }
+  #admin-app #ops-dashboard .vg-latest > button { grid-template-columns:32px minmax(0,1fr); }
+  #admin-app #ops-dashboard .vg-latest-meta { grid-column:2; justify-items:start; grid-auto-flow:column; justify-content:start; align-items:center; }
+}

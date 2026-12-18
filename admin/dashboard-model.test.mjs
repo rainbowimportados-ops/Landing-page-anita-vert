@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dashboardModel, dayNumber, csvCell } from './dashboard-model.js';
+import { dashboardModel, dayNumber, csvCell, sourceLabel, greeting } from './dashboard-model.js';
 const now = Date.parse('2026-10-14T15:00:00-03:00');
 const lead = (id, fields = {}) => ({ id, created_at: '2026-10-14T10:00:00-03:00', unit: 'Franca', pipeline_status: 'novo', ...fields });
 test('período usa o dia de Brasília, exclui datas futuras e separa o anterior', () => {
@@ -36,4 +36,21 @@ test('CSV neutraliza fórmulas e escapa aspas',()=>{
   assert.equal(csvCell('=1+2'),'"\'=1+2"');
   assert.equal(csvCell(' \t@SUM(1)'),'"\' \t@SUM(1)"');
   assert.equal(csvCell('Nome "A"'),'"Nome ""A"""');
+});
+
+test('sourceLabel mostra a origem de forma legível sem mudar o dado', () => {
+  assert.equal(sourceLabel('instagram'), 'Instagram');
+  assert.equal(sourceLabel('nao_informada'), 'Não informada');
+  assert.equal(sourceLabel('google.com'), 'Google');
+  assert.equal(sourceLabel('www.google.com.br'), 'Google');
+  assert.equal(sourceLabel('campanha_natal'), 'Campanha natal');
+  assert.equal(sourceLabel('Direto / não informado'), 'Direto / não informado');
+  assert.equal(sourceLabel(''), '');
+});
+
+test('greeting usa o horário de Brasília', () => {
+  assert.equal(greeting(new Date('2026-12-18T11:59:00-03:00')), 'Bom dia');
+  assert.equal(greeting(new Date('2026-12-18T12:00:00-03:00')), 'Boa tarde');
+  assert.equal(greeting(new Date('2026-12-18T18:00:00-03:00')), 'Boa noite');
+  assert.equal(greeting(new Date('2026-12-18T02:30:00Z')), 'Boa noite');
 });
